@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XAU/USD Trading Journal</title>
+<meta name="claude:search" content="A prop-firm style gold (XAU/USD) trading journal and analytics dashboard. Shows balance KPIs, an equity curve, session performance, a monthly P&L calendar with weekly totals, a searchable trade log with add/edit and CSV import/export, and an ICT/SMC rules checklist. Dark obsidian theme with gold accents, similar to FTMO or FundingPips dashboards.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#090D16;--card:#111827;--bd:#1F2937;--gold:#F59E0B;--gold2:#D97706;--g:#10B981;--r:#EF4444;--tx:#E5E7EB;--mu:#9CA3AF;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:12px}
+.card{background:rgba(17,24,39,.85);border:1px solid var(--bd);border-radius:14px;padding:16px;backdrop-filter:blur(8px)}
+.hero{position:relative;overflow:hidden;border-radius:16px;border:1px solid #3a2b0a;background:linear-gradient(120deg,#0d1220,#1a1405 70%,#2a1d04);padding:22px}
+.hero svg.bg{position:absolute;right:0;top:0;height:100%;opacity:.55;pointer-events:none}
+.hero>*{position:relative}
+h1{margin:6px 0 2px;font-size:26px;letter-spacing:-.5px}h1 span{color:var(--gold)}
+h3{margin:0 0 10px;font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.5px;border:1px solid}
+.b-gold{color:var(--gold);border-color:#78490a;background:rgba(245,158,11,.1)}.b-g{color:var(--g);border-color:#065f46;background:rgba(16,185,129,.1)}.b-r{color:var(--r);border-color:#7f1d1d;background:rgba(239,68,68,.1)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+.quote{margin-top:14px;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(245,158,11,.07);border-radius:0 8px 8px 0;font-style:italic;color:#FCD34D}
+nav{display:flex;gap:6px;margin:14px 0;overflow-x:auto}
+nav button,.btn{background:var(--card);color:var(--mu);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;font:600 13px inherit;cursor:pointer;white-space:nowrap}
+nav button.on{color:#111;background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:var(--gold)}
+.btn:hover{color:var(--tx);border-color:#374151}.btn.p{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border:0}
+.grid{display:grid;gap:12px}.k5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.c2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.c3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lbl{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.8px}.big{font-size:26px;font-weight:800;margin:4px 0}
+.g{color:var(--g)}.r{color:var(--r)}.mu{color:var(--mu)}.au{color:var(--gold)}
+.bar{height:8px;border-radius:9px;background:var(--r);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--bd)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.chk input{accent-color:var(--gold);margin-top:3px}
+.chk.done span{color:var(--mu);text-decoration:line-through}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mu);font-size:11px;text-transform:uppercase;text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}td{padding:8px;border-bottom:1px solid #161f2e;white-space:nowrap}tr:hover td{background:#0f1626}
+input,select,textarea{background:#0b1120;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font:inherit;width:100%}
+.cal{display:grid;grid-template-columns:repeat(7,1fr) 86px;gap:5px}
+.cd{min-height:74px;border-radius:9px;border:1px solid var(--bd);padding:5px;font-size:11px;cursor:default;background:#0d1322}
+.cd.t{cursor:pointer}.cd.w1{background:rgba(16,185,129,.16);border-color:#065f46}.cd.l1{background:rgba(239,68,68,.16);border-color:#7f1d1d}.cd.n1{background:#1a2030;border-color:#374151}
+.cd b{display:block;font-size:13px;margin-top:4px}.wk{background:#0b1120;border-style:dashed}
+.dh{text-align:center;color:var(--mu);font-size:11px;text-transform:uppercase}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.md{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f label{font-size:11px;color:var(--mu);display:block;margin-bottom:3px}.f .s{grid-column:1/-1}
+#tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--gold);border-radius:8px;padding:6px 9px;font-size:12px;display:none;z-index:5;white-space:nowrap}
+.pill{padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.note{font-size:12px;color:var(--mu);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="hero">
+<svg class="bg" viewBox="0 0 420 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<g stroke="#D97706" stroke-width="2" fill="#F59E0B">
+<g><line x1="250" y1="60" x2="250" y2="150"/><rect x="242" y="80" width="16" height="50" opacity=".5"/></g>
+<g><line x1="280" y1="40" x2="280" y2="120"/><rect x="272" y="55" width="16" height="45" opacity=".8"/></g>
+<g><line x1="310" y1="70" x2="310" y2="170"/><rect x="302" y="95" width="16" height="55" opacity=".4"/></g>
+<g><line x1="340" y1="30" x2="340" y2="110"/><rect x="332" y="45" width="16" height="50" opacity=".9"/></g>
+<g><line x1="370" y1="50" x2="370" y2="130"/><rect x="362" y="65" width="16" height="45" opacity=".6"/></g>
+<g><line x1="400" y1="15" x2="400" y2="90"/><rect x="392" y="25" width="16" height="45" opacity="1"/></g></g>
+<g transform="translate(150 110)"><polygon points="0,40 20,0 90,0 110,40" fill="#F59E0B" opacity=".6"/><polygon points="10,40 30,5 80,5 100,40" fill="#FCD34D" opacity=".35"/><rect x="0" y="40" width="110" height="26" fill="#B45309" opacity=".7"/><text x="55" y="58" text-anchor="middle" font-size="12" font-weight="800" fill="#FDE68A">Au 999.9</text></g>
+</svg>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge b-gold"><span class="dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold)"></span>XAU/USD · GOLD</span><span class="badge b-g"><span class="dot"></span>ACTIVE TRADER</span></div>
+<h1>Gold <span>Trading Journal</span></h1>
+<div class="mu">Prop-firm style analytics · ICT / SMC process</div>
+<div class="quote" id="quote"></div>
+</div>
+<nav id="nav"></nav>
+<div id="view"></div>
+<div id="tip"></div>
+</div>
+<script>
+var START=32.36,RATE=278,T=[],view='overview',cal={y:2026,m:11},chk={},q=0,sheetUrl='';
+var SES=['Asian Session','London Session','NY Session'],RES=['Win','Loss','Breakeven','No Setup'];
+var MIS=['No Mistake (A+ Setup)','Early Entry (FOMO)','No Liquidity Sweep','Overtrading','Moved Stop Loss','Revenge Trade','—'];
+var QUOTES=['Trust the process. If you take a stop loss, do not overtrade.','Protect capital first; profits are a by-product of discipline.','No sweep, no MSS, no FVG — no trade.','One A+ setup beats five average ones.','The market will be here tomorrow. Will your capital be?','Plan the trade, trade the plan.'];
+var A='Asian Session',L='London Session',N='NY Session',OK='No Mistake (A+ Setup)',FO='Early Entry (FOMO)';
+var SEED=[['2026-11-30',A,'Win',1.62,4.85,0,OK,'Good Day just trust the process and if you got sl do not overtrade...'],['2026-12-01',A,'Win',1.86,10.08,0,OK,''],['2026-12-02',A,'Loss',2.36,7.09,0,FO,''],['2026-12-03',A,'No Setup',0,0,0,'—',''],['2026-12-04',A,'Win',2.25,6.74,0,OK,''],['2026-12-07',A,'Loss',2.58,7.75,0,FO,''],['2026-12-08',A,'Loss',2.45,7.36,0,OK,''],['2026-12-09',A,'Loss',2.33,6.99,0,FO,''],['2026-12-09',L,'Loss',2.21,6.64,0,'No Liquidity Sweep',''],['2026-12-09',N,'Win',2.10,11.78,0,OK,''],['2026-12-10',A,'Loss',2.69,8.07,0,FO,''],['2026-12-10',L,'Loss',2.56,7.68,0,'—',''],['2026-12-10',N,'No Setup',0,0,0.96,'—','Adjustment withdrawal']];
+var RULES=[['Asian Session Protocol',['Wait for Liquidity Sweep','Mark PD Arrays','Wait for MSS with Displacement &amp; FVG','Enter from the FVG','Target 1:3 RR or next liquidity pool']],['New York Session Protocol',['Check SMT Divergence before entering','Wait for Liquidity Sweep','Mark PD Arrays','Wait for MSS with Displacement &amp; FVG','Enter from the FVG','Target 1:3 RR or next liquidity pool']],['Risk &amp; Discipline',['Never overtrade after an SL','Trust the process and protect capital']]];
+function save(){try{localStorage.setItem('xj_t',JSON.stringify(T));localStorage.setItem('xj_u',sheetUrl)}catch(e){}}
+function load(){try{var s=localStorage.getItem('xj_t');if(s){T=JSON.parse(s)}sheetUrl=localStorage.getItem('xj_u')||''}catch(e){}
+if(!T.length)T=SEED.map(function(r,i){return mk(r,i)})}
+function mk(r,i){return{id:'T'+String(i+1).padStart(3,'0'),date:r[0],session:r[1],result:r[2],sl:+r[3]||0,tp:+r[4]||0,wd:+r[5]||0,mistake:r[6],notes:r[7]}}
+var DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function f2(n){return(+n).toFixed(2)}
+function usd(n,s){return(s&&n>0?'+':n<0?'-':'')+'$'+Math.abs(n).toFixed(2)}
+function calc(){var cp=0,cw=0;return T.map(function(t){var pnl=t.result=='Win'?t.tp:t.result=='Loss'?-t.sl:0;cp+=pnl;cw+=t.wd;
+return Object.assign({},t,{day:DN[pd(t.date).getDay()],rr:t.sl>0?t.tp/t.sl:0,pnl:pnl,pkr:pnl*RATE,bal:START+cp-cw})})}
+function stats(R){var ex=R.filter(function(t){return t.result=='Win'||t.result=='Loss'}),w=ex.filter(function(t){return t.result=='Win'}),gp=0,gl=0;
+w.forEach(function(t){gp+=t.pnl});ex.forEach(function(t){if(t.pnl<0)gl-=t.pnl});
+var net=R.reduce(function(a,t){return a+t.pnl},0),wd=R.reduce(function(a,t){return a+t.wd},0),bal=R.length?R[R.length-1].bal:START;
+return{n:ex.length,w:w.length,l:ex.length-w.length,wr:ex.length?w.length/ex.length*100:0,net:net,wd:wd,bal:bal,pf:gl?gp/gl:(gp?Infinity:0),arr:w.length?w.reduce(function(a,t){return a+t.rr},0)/w.length:0}}
+function sess(R,s){return stats(R.filter(function(t){return t.session==s}))}
+function setView(v){view=v;render()}
+function render(){var R=calc();document.getElementById('nav').innerHTML=[['overview','Overview'],['calendar','P&amp;L Calendar'],['log','Trade Log'],['plan','Plan &amp; Rules']].map(function(x){return'<button class="'+(view==x[0]?'on':'')+'" onclick="setView(\''+x[0]+'\')">'+x[1]+'</button>'}).join('');
+var h=view=='overview'?vOver(R):view=='calendar'?vCal(R):view=='log'?vLog(R):vPlan();
+document.getElementById('view').innerHTML=h;if(view=='overview')hookChart(R)}
+function kpi(l,v,s,c){return'<div class="card"><div class="lbl">'+l+'</div><div class="big '+(c||'')+'">'+v+'</div><div class="mu" style="font-size:12px">'+s+'</div></div>'}
+function vOver(R){var s=stats(R),g=(s.bal-START)/START*100;
+var k='<div class="grid k5">'+kpi('Current Balance','$'+f2(s.bal),'Rs. '+Math.round(s.bal*RATE).toLocaleString('en-US')+' · <span class="'+(g>=0?'g':'r')+'">'+(g>=0?'▲ +':'▼ ')+g.toFixed(1)+'% since start</span>','au')+
+kpi('Net Trading P&amp;L',usd(s.net,1),'Rs. '+Math.round(s.net*RATE).toLocaleString('en-US'),s.net>=0?'g':'r')+
+'<div class="card"><div class="lbl">Trades &amp; Win Rate</div><div class="big">'+s.n+' <span class="au" style="font-size:18px">· '+s.wr.toFixed(1)+'%</span></div><div class="mu" style="font-size:12px"><span class="g">'+s.w+' Wins</span> / <span class="r">'+s.l+' Losses</span></div><div class="bar"><i style="width:'+(s.n?s.w/s.n*100:0)+'%"></i></div></div>'+
+kpi('Total Withdrawn','$'+f2(s.wd),'Cumulative withdrawals','au')+
+kpi('Profit Factor / Avg RR',(isFinite(s.pf)?s.pf.toFixed(2):'∞')+' <span class="au" style="font-size:18px">/ 1:'+s.arr.toFixed(2)+'</span>','Gross profit ÷ gross loss · avg winning RR')+'</div>';
+var ss=SES.map(function(n){var x=sess(R,n);return'<div class="card"><h3 class="au">'+n+'</h3><div class="row"><span class="mu">Total Trades</span><b>'+x.n+'</b></div><div class="row"><span class="mu">Wins / Losses</span><b><span class="g">'+x.w+'</span> / <span class="r">'+x.l+'</span></b></div><div class="row"><span class="mu">Win Rate</span><b>'+x.wr.toFixed(1)+'%</b></div><div class="row"><span class="mu">Net P&amp;L</span><b class="'+(x.net>=0?'g':'r')+'">'+usd(x.net,1)+'</b></div></div>'}).join('');
+var mx=Math.max.apply(null,SES.map(function(n){return Math.abs(sess(R,n).net)}).concat([1]));
+var bars=SES.map(function(n){var x=sess(R,n).net;return'<div style="margin:8px 0"><div class="row" style="border:0;padding:0"><span>'+n+'</span><b class="'+(x>=0?'g':'r')+'">'+usd(x,1)+'</b></div><div style="height:12px;background:#0b1120;border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Math.abs(x)/mx*100+'%;background:'+(x>=0?'var(--g)':'var(--r)')+'"></div></div></div>'}).join('');
+var cl=RULES.map(function(g,gi){return'<div style="margin-bottom:8px"><b class="au" style="font-size:12px">'+g[0]+'</b>'+g[1].map(function(r,i){var id=gi+'_'+i;return'<label class="chk'+(chk[id]?' done':'')+'"><input type="checkbox" '+(chk[id]?'checked':'')+' onchange="tick(\''+id+'\')"><span>'+r+'</span></label>'}).join('')+'</div>'}).join('');
+return k+'<div class="card" style="margin-top:12px;position:relative"><h3>Equity Curve</h3><div id="eq"></div></div>'+
+'<div class="grid c3" style="margin-top:12px">'+ss+'</div>'+
+'<div class="grid c2" style="margin-top:12px"><div class="card"><h3>Net P&amp;L by Session</h3>'+bars+'</div><div class="card"><div style="display:flex;justify-content:space-between"><h3>Pre-Trade Checklist</h3><button class="btn" onclick="chk={};render()">Reset</button></div>'+cl+'</div></div>'}
+function tick(id){chk[id]=!chk[id];render()}
+function hookChart(R){var P=[{l:'Start',s:'Starting balance',p:0,b:START}].concat(R.map(function(t){return{l:t.date,s:t.session+(t.wd?' (Withdrawal)':''),p:t.pnl,b:t.bal}}));
+var W=900,H=260,pl=48,pr=14,pt=14,pb=26,lo=Math.min.apply(null,P.map(function(p){return p.b}))-3,hi=Math.max.apply(null,P.map(function(p){return p.b}))+3;
+function X(i){return pl+i*(W-pl-pr)/Math.max(P.length-1,1)}function Y(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)}
+var d=P.map(function(p,i){return(i?'L':'M')+X(i)+' '+Y(p.b)}).join(' '),gr='',i;
+for(i=0;i<=4;i++){var v=lo+(hi-lo)*i/4;gr+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#1F2937"/><text x="4" y="'+(Y(v)+4)+'" fill="#9CA3AF" font-size="11">$'+v.toFixed(0)+'</text>'}
+var xl=P.map(function(p,i){return i%2==0&&i>0?'<text x="'+X(i)+'" y="'+(H-6)+'" fill="#9CA3AF" font-size="10" text-anchor="middle">'+p.l.slice(5)+'</text>':''}).join('');
+var dots=P.map(function(p,i){return'<circle cx="'+X(i)+'" cy="'+Y(p.b)+'" r="3.5" fill="#F59E0B"/>'}).join('');
+var el=document.getElementById('eq');
+el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".5"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></linearGradient></defs>'+gr+xl+'<path d="'+d+' L'+X(P.length-1)+' '+(H-pb)+' L'+X(0)+' '+(H-pb)+'Z" fill="url(#gg)"/><path d="'+d+'" fill="none" stroke="#F59E0B" stroke-width="2.5"/>'+dots+'<rect id="hv" x="0" y="0" width="'+W+'" height="'+H+'" fill="transparent"/></svg>';
+var tip=document.getElementById('tip'),svg=el.firstChild;
+svg.onmousemove=function(e){var b=svg.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,k=Math.round((x-pl)/((W-pl-pr)/Math.max(P.length-1,1)));k=Math.max(0,Math.min(P.length-1,k));var p=P[k];
+tip.innerHTML='<b>'+p.l+'</b><br>'+p.s+'<br>Trade P&amp;L: <b class="'+(p.p>=0?'g':'r')+'">'+usd(p.p,1)+'</b><br>Balance: <b class="au">$'+f2(p.b)+'</b>';tip.style.display='block';tip.style.left=(e.pageX+14)+'px';tip.style.top=(e.pageY-60)+'px'};
+svg.onmouseleave=function(){tip.style.display='none'}}
+function vCal(R){var y=cal.y,m=cal.m,by={};R.forEach(function(t){(by[t.date]=by[t.date]||[]).push(t)});
+var first=new Date(y,m,1),off=(first.getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),cells='',wk=0,wt=0,wn=0,mt=0,mn=0,tot=Math.ceil((off+dim)/7)*7,ws=[];
+['Mon','Tue','Wed','Thu','Fri','Sat','Sun','Week'].forEach(function(d){cells+='<div class="dh">'+d+'</div>'});
+for(var i=0;i<tot;i++){var dn=i-off+1;
+if(dn<1||dn>dim)cells+='<div class="cd" style="opacity:.25"></div>';
+else{var key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(dn).padStart(2,'0'),ts=by[key]||[],ex=ts.filter(function(t){return t.result=='Win'||t.result=='Loss'}),p=ts.reduce(function(a,t){return a+t.pnl},0);
+var c=!ts.length?'':ex.length?(p>=0?'w1':'l1'):'n1';wt+=p;wn+=ex.length;mt+=p;mn+=ex.length;
+cells+='<div class="cd '+c+(ts.length?' t':'')+'" '+(ts.length?'onclick="dayModal(\''+key+'\')"':'')+'><span class="mu">'+dn+'</span>'+(ts.length?'<b class="'+(ex.length?(p>=0?'g':'r'):'mu')+'">'+(ex.length?usd(p,1):'No Setup')+'</b><span class="mu">'+ex.length+' trade'+(ex.length==1?'':'s')+'</span>':'')+'</div>'}
+if(i%7==6){wk++;ws.push([wk,wt,wn]);cells+='<div class="cd wk"><span class="mu">Week '+wk+'</span><b class="'+(wn?(wt>=0?'g':'r'):'mu')+'">'+(wn?usd(wt,1):'—')+'</b><span class="mu">'+wn+' trades</span></div>';wt=0;wn=0}}
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+return'<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><div><button class="btn" onclick="mv(-1)">‹</button> <b style="font-size:17px;margin:0 8px">'+MN[m]+' '+y+'</b> <button class="btn" onclick="mv(1)">›</button></div><div>Month P&amp;L: <b class="'+(mt>=0?'g':'r')+'">'+usd(mt,1)+'</b> · '+mn+' trades</div></div><div class="tw"><div class="cal" style="min-width:640px">'+cells+'</div></div><div class="note">Click any day with trades to see details. Weekly totals run Monday–Sunday.</div></div>'}
+function mv(d){cal.m+=d;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}render()}
+function modal(h){var o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=function(e){if(e.target==o)closeM()};o.innerHTML='<div class="md">'+h+'</div>';document.body.appendChild(o)}
+function closeM(){var o=document.getElementById('ov');if(o)o.remove()}
+function dayModal(k){var ts=calc().filter(function(t){return t.date==k});
+modal('<h3 class="au">'+k+' · '+ts[0].day+'</h3>'+ts.map(function(t){return'<div class="card" style="margin-bottom:8px"><div class="row" style="border:0"><b>'+t.session+'</b><span class="pill '+(t.result=='Win'?'b-g':t.result=='Loss'?'b-r':'b-gold')+'">'+t.result+'</span></div><div class="mu">SL $'+f2(t.sl)+' · TP $'+f2(t.tp)+' · RR 1:'+t.rr.toFixed(2)+'</div><div>P&amp;L: <b class="'+(t.pnl>=0?'g':'r')+'">'+usd(t.pnl,1)+'</b> · Balance $'+f2(t.bal)+(t.wd?' · Withdrawal $'+f2(t.wd):'')+'</div><div class="mu">Tag: '+esc(t.mistake)+'</div>'+(t.notes?'<div style="margin-top:4px">'+esc(t.notes)+'</div>':'')+'</div>'}).join('')+'<button class="btn" onclick="closeM()">Close</button>')}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+var fq='',fs='',fr='';
+function vLog(R){var rows=R.filter(function(t){var s=(t.date+t.session+t.result+t.mistake+t.notes).toLowerCase();return(!fq||s.indexOf(fq.toLowerCase())>-1)&&(!fs||t.session==fs)&&(!fr||t.result==fr)}).reverse();
+function op(a,v){return'<option value="">'+v+'</option>'+a.map(function(x){return'<option>'+x+'</option>'}).join('')}
+return'<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="fq" placeholder="Search trades…" value="'+esc(fq)+'" oninput="fq=this.value;keep(\'fq\')" style="flex:1;min-width:160px"><select style="width:auto" onchange="fs=this.value;render()">'+op(SES,'All sessions').replace('<option>'+fs+'<','<option selected>'+fs+'<')+'</select><select style="width:auto" onchange="fr=this.value;render()">'+op(RES,'All results').replace('<option>'+fr+'<','<option selected>'+fr+'<')+'</select><button class="btn p" onclick="editT(-1)">+ Add Trade</button><button class="btn" onclick="sheetM()">Google Sheet</button><button class="btn" onclick="exportCSV()">Export CSV</button></div>'+
+'<div class="tw"><table><tr><th>ID</th><th>Date</th><th>Day</th><th>Session</th><th>Result</th><th>SL</th><th>TP</th><th>RR</th><th>P&amp;L $</th><th>P&amp;L PKR</th><th>Withdrawn</th><th>Balance</th><th>Tag</th><th>Notes</th><th></th></tr>'+
+rows.map(function(t){var i=T.findIndex(function(x){return x.id==t.id});return'<tr><td>'+t.id+'</td><td>'+t.date+'</td><td>'+t.day.slice(0,3)+'</td><td>'+t.session+'</td><td><span class="pill '+(t.result=='Win'?'b-g':t.result=='Loss'?'b-r':'b-gold')+'">'+t.result+'</span></td><td>'+(t.sl?f2(t.sl):'—')+'</td><td>'+(t.tp?f2(t.tp):'—')+'</td><td>'+(t.rr?t.rr.toFixed(2):'—')+'</td><td class="'+(t.pnl>0?'g':t.pnl<0?'r':'mu')+'">'+usd(t.pnl,1)+'</td><td>'+Math.round(t.pkr).toLocaleString('en-US')+'</td><td>'+(t.wd?'$'+f2(t.wd):'—')+'</td><td class="au">$'+f2(t.bal)+'</td><td>'+esc(t.mistake)+'</td><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="'+esc(t.notes)+'">'+esc(t.notes)+'</td><td><button class="btn" onclick="editT('+i+')">Edit</button></td></tr>'}).join('')+'</table></div></div>'}
+function keep(id){var p=document.getElementById(id).selectionStart;render();var e=document.getElementById(id);e.focus();e.setSelectionRange(p,p)}
+function opts(a,v){return a.map(function(x){return'<option'+(x==v?' selected':'')+'>'+x+'</option>'}).join('')}
+function editT(i){var t=i<0?{id:'',date:'2026-12-10',session:A,result:'Win',sl:'',tp:'',wd:0,mistake:OK,notes:''}:T[i];
+modal('<h3 class="au">'+(i<0?'Add Trade':'Edit '+t.id)+'</h3><div class="f"><div><label>Date</label><input type="date" id="e_d" value="'+t.date+'"></div><div><label>Session</label><select id="e_s">'+opts(SES,t.session)+'</select></div><div><label>Result</label><select id="e_r">'+opts(RES,t.result)+'</select></div><div><label>Mistake Tag</label><select id="e_m">'+opts(MIS,t.mistake)+'</select></div><div><label>SL (USD)</label><input type="number" step="0.01" id="e_sl" value="'+t.sl+'"></div><div><label>TP (USD)</label><input type="number" step="0.01" id="e_tp" value="'+t.tp+'"></div><div class="s"><label>Withdrawal (USD)</label><input type="number" step="0.01" id="e_w" value="'+t.wd+'"></div><div class="s"><label>Notes</label><textarea id="e_n" rows="3">'+esc(t.notes)+'</textarea></div></div><div class="note">RR, P&amp;L (USD/PKR) and balance are calculated automatically.</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" onclick="saveT('+i+')">Save</button><button class="btn" onclick="closeM()">Cancel</button>'+(i>=0?'<button class="btn" style="margin-left:auto;color:var(--r)" onclick="delT('+i+')">Delete</button>':'')+'</div>')}
+function gv(id){return document.getElementById(id).value}
+function saveT(i){var o={date:gv('e_d'),session:gv('e_s'),result:gv('e_r'),sl:+gv('e_sl')||0,tp:+gv('e_tp')||0,wd:+gv('e_w')||0,mistake:gv('e_m'),notes:gv('e_n')};if(!o.date)return;
+if(i<0){var n=T.reduce(function(a,t){return Math.max(a,+t.id.slice(1)||0)},0)+1;o.id='T'+String(n).padStart(3,'0');T.push(o);T.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:SES.indexOf(a.session)-SES.indexOf(b.session)})}else{o.id=T[i].id;T[i]=o}
+save();closeM();render()}
+function delT(i){T.splice(i,1);save();closeM();render()}
+function csvEsc(v){v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCSV(){var H=['Trade_ID','Date','Day','Session','Result','SL_USD','TP_USD','RR_Ratio','PnL_USD','PnL_PKR','Withdrawal_USD','Balance_USD','Mistake_Tag','Notes'];
+var L=['XAU/USD Trading Journal','','','','',H.join(',')].concat(calc().map(function(t){return[t.id,t.date,t.day,t.session,t.result,t.sl,t.tp,t.rr.toFixed(2),t.pnl.toFixed(2),t.pkr.toFixed(2),t.wd,t.bal.toFixed(2),t.mistake,t.notes].map(csvEsc).join(',')}));
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv'}));a.download='xauusd-journal.csv';a.click()}
+function parseCSV(s){var rows=[],r=[],c='',q=false;for(var i=0;i<s.length;i++){var ch=s[i];if(q){if(ch=='"'){if(s[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&s[i+1]=='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}
+if(c||r.length){r.push(c);rows.push(r)}return rows}
+function importCSV(s){var rows=parseCSV(s),h=rows.findIndex(function(r){return r.indexOf('Trade_ID')>-1||r.indexOf('Date')>-1});if(h<0)return 'No header row found (needs Trade_ID / Date columns).';
+var cols=rows[h].map(function(x){return x.trim()}),g=function(r,n){var i=cols.indexOf(n);return i<0?'':(r[i]||'').trim()},out=[];
+rows.slice(h+1).forEach(function(r){var d=g(r,'Date');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;var res=g(r,'Result');out.push({id:'',date:d,session:g(r,'Session')||A,result:RES.indexOf(res)>-1?res:'No Setup',sl:+g(r,'SL_USD')||0,tp:+g(r,'TP_USD')||0,wd:+g(r,'Withdrawal_USD')||0,mistake:g(r,'Mistake_Tag')||'—',notes:g(r,'Notes')})});
+if(!out.length)return 'No valid data rows found.';out.forEach(function(t,i){t.id='T'+String(i+1).padStart(3,'0')});T=out;save();return 'Imported '+out.length+' rows. Values were recalculated.'}
+function sheetM(){modal('<h3 class="au">Connect Google Sheet</h3><label class="mu" style="font-size:11px">Published CSV URL or Sheet ID</label><input id="su" value="'+esc(sheetUrl)+'" placeholder="https://docs.google.com/spreadsheets/d/…/pub?output=csv"><div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap"><button class="btn p" onclick="syncNow()">Sync Now</button><button class="btn" onclick="demo()">Load Demo Data</button></div><div id="sm" class="note"></div><hr style="border-color:var(--bd)"><label class="mu" style="font-size:11px">Or import a CSV file (header in row 6, data from row 7)</label><input type="file" id="fi" accept=".csv,text/csv" onchange="fileIn(this)"><label class="mu" style="font-size:11px;display:block;margin-top:8px">…or paste CSV text</label><textarea id="pt" rows="3"></textarea><button class="btn" style="margin-top:8px" onclick="msg(importCSV(gv(\'pt\')))">Import pasted CSV</button><div class="note">Browsers block published pages from calling other sites, so a live URL fetch may be refused here. File upload and paste always work: in Google Sheets use File → Download → CSV, then import it.</div><button class="btn" style="margin-top:12px" onclick="closeM()">Close</button>')}
+function msg(t){var e=document.getElementById('sm');if(e)e.textContent=t;render()}
+function fileIn(i){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){msg(importCSV(r.result))};r.readAsText(f)}
+function demo(){T=SEED.map(function(r,i){return mk(r,i)});save();msg('Demo data restored.')}
+function syncNow(){var u=gv('su').trim();if(!u)return msg('Enter a URL or Sheet ID first.');sheetUrl=u;save();
+var url=/^https?:/.test(u)?u:'https://docs.google.com/spreadsheets/d/'+u+'/export?format=csv';
+document.getElementById('sm').textContent='Syncing…';
+fetch(url).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){msg(importCSV(t))}).catch(function(){document.getElementById('sm').textContent='Live fetch was blocked or the sheet is not public. Please download the CSV and use the import box below.'})}
+function vPlan(){return'<div class="grid c2">'+RULES.map(function(g){return'<div class="card"><h3 class="au">'+g[0]+'</h3><ol style="margin:0;padding-left:20px">'+g[1].map(function(r){return'<li style="padding:4px 0">'+r+'</li>'}).join('')+'</ol></div>'}).join('')+
+'<div class="card"><h3 class="au">Psychology Wall</h3>'+QUOTES.map(function(x){return'<div class="quote" style="margin:0 0 8px">'+x+'</div>'}).join('')+'</div></div>'}
+function rotate(){document.getElementById('quote').textContent='“'+QUOTES[q%QUOTES.length]+'”';q++}
+load();rotate();setInterval(rotate,8000);render();
+</script>
+</body>
+</html>
